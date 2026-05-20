@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Inject Diesel — Orçamento</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #141414;
+  color: #f0f0f0;
+}
+
+/* ── TOPBAR ── */
+#topbar {
+  background: #0d0d0d;
+  border-bottom: 2px solid #22c55e;
+  padding: 0 20px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-ring {
+  width: 32px; height: 32px;
+  border: 2px solid #22c55e;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; font-weight: 900; color: #22c55e;
+}
+.brand-name { font-size: 18px; font-weight: 900; color: #22c55e; letter-spacing: 1px; }
+.brand-sub  { font-size: 10px; color: #666; }
+
+.top-btns { display: flex; gap: 6px; }
+.tbtn {
+  display: flex; align-items: center; gap: 5px;
+  padding: 7px 14px; border-radius: 6px;
+  font-size: 13px; font-weight: 700;
+  cursor: pointer; border: none;
+  font-family: inherit;
+  transition: opacity .15s;
+}
+.tbtn:hover { opacity: .85; }
+.tbtn-ghost { background: #222; color: #bbb; border: 1px solid #333; }
+.tbtn-wa    { background: #16a34a; color: #fff; }
+.tbtn-mail  { background: #b91c1c; color: #fff; }
+.tbtn-print { background: #22c55e; color: #000; }
+.tbtn svg   { width: 14px; height: 14px; flex-shrink: 0; }
+
+/* ── WRAPPER ── */
+.wrap { max-width: 830px; margin: 0 auto; padding: 20px 16px 60px; }
+
+/* ── DOCUMENTO (fundo branco) ── */
+#doc {
+  background: #fff;
+  color: #111;
+  border-radius: 8px;
+  overflow: hidden;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* CABEÇALHO EMPRESA */
+.cab {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  border-bottom: 2px solid #111;
+}
+.logo-box {
+  background: #000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px 8px;
+  border-right: 2px solid #111;
+}
+.logo-inner { text-align: center; line-height: 1; }
+.logo-anel {
+  width: 46px; height: 46px;
+  border: 3px solid #22c55e;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 6px;
+  font-size: 26px; font-weight: 900; color: #22c55e;
+}
+.logo-inject { font-size: 30px; font-weight: 900; color: #22c55e; letter-spacing: -1px; }
+.logo-diesel { font-size: 15px; font-weight: 900; color: #22c55e; letter-spacing: 5px; margin-top: 1px; }
+.logo-slogan { font-size: 7px; color: #22c55e; margin-top: 5px; line-height: 1.5; opacity: .85; }
+
+.emp-col { display: flex; flex-direction: column; }
+.emp-linha { display: grid; border-bottom: 1px solid #ccc; min-height: 30px; }
+.emp-linha:last-child { border-bottom: none; }
+.emp-lbl {
+  background: #111; color: #22c55e;
+  font-size: 9px; font-weight: 700;
+  padding: 0 8px;
+  border-right: 1px solid #333;
+  display: flex; align-items: center;
+  text-transform: uppercase; letter-spacing: .6px;
+  white-space: nowrap;
+}
+.emp-val {
+  font-size: 12px; font-weight: 600;
+  padding: 0 10px;
+  display: flex; align-items: center;
+  color: #111; background: #fff;
+}
+
+/* TÍTULO */
+.orc-titulo {
+  background: #111;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 16px;
+  border-bottom: 2px solid #111;
+}
+.orc-titulo h2 {
+  font-size: 15px; font-weight: 900;
+  color: #22c55e; letter-spacing: 6px;
+  text-transform: uppercase;
+}
+.orc-badge {
+  background: #1a3d2b; color: #22c55e;
+  font-size: 13px; font-weight: 700;
+  padding: 3px 14px; border-radius: 20px;
+  letter-spacing: 1px;
+}
+
+/* CAMPOS CLIENTE */
+.cli-sec { border-bottom: 2px solid #111; }
+.cli-row { display: grid; border-bottom: 1px solid #ddd; }
+.cli-row:last-child { border-bottom: none; }
+.cli-cell {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 10px;
+  border-right: 1px solid #ddd;
+  overflow: hidden;
+}
+.cli-cell:last-child { border-right: none; }
+.cli-lbl {
+  font-size: 9px; font-weight: 800;
+  color: #15803d; text-transform: uppercase;
+  letter-spacing: .4px; white-space: nowrap; flex-shrink: 0;
+}
+.cli-cell input {
+  border: none; background: transparent;
+  font-size: 12px; font-weight: 600; color: #111;
+  flex: 1; min-width: 0; outline: none;
+  font-family: inherit;
+  /* SOLUÇÃO LETRAS CORTADAS: altura mínima e overflow visível */
+  height: 22px;
+  line-height: 22px;
+  overflow: visible;
+}
+.cli-cell input::placeholder { color: #bbb; font-weight: 400; }
+
+/* SEÇÃO */
+.sec-head {
+  background: #111; color: #22c55e;
+  font-size: 11px; font-weight: 800;
+  letter-spacing: 3px; text-transform: uppercase;
+  padding: 7px 14px;
+  border-top: 2px solid #111;
+}
+
+/* TABELA */
+table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.t th {
+  background: #1c1c1c; color: #22c55e;
+  font-size: 10px; font-weight: 700;
+  padding: 8px 8px; text-align: center;
+  border: 1px solid #333;
+  text-transform: uppercase; letter-spacing: .5px;
+  white-space: nowrap;
+}
+table.t th.L { text-align: left; padding-left: 10px; }
+table.t td {
+  padding: 5px 6px;
+  border: 1px solid #e0e0e0;
+  text-align: center; color: #111;
+  vertical-align: middle;
+}
+table.t tr:nth-child(even) td { background: #f8fafb; }
+table.t td.n { color: #aaa; font-size: 11px; width: 30px; }
+table.t td.sub { font-weight: 700; color: #15803d; white-space: nowrap; }
+table.t td input {
+  border: none; background: transparent;
+  font-size: 13px; font-weight: 600; color: #111;
+  width: 100%; outline: none; text-align: center;
+  font-family: inherit;
+  /* SOLUÇÃO LETRAS CORTADAS */
+  height: 24px;
+  line-height: 24px;
+  display: block;
+}
+table.t td input.L { text-align: left; padding-left: 4px; }
+table.t td input::placeholder { color: #ccc; font-weight: 400; font-size: 12px; }
+table.t td input.red { color: #dc2626; }
+table.t td input:focus { background: #f0fdf4; border-radius: 3px; }
+
+.btn-del {
+  background: none; border: none; cursor: pointer;
+  color: #ddd; font-size: 15px; padding: 3px 7px; border-radius: 4px;
+}
+.btn-del:hover { color: #dc2626; background: #fee2e2; }
+
+.btn-add-row {
+  width: 100%; background: #f0fdf4;
+  color: #15803d; border: none;
+  border-top: 1px dashed #c8e6c9;
+  font-size: 12px; font-weight: 700;
+  padding: 9px; cursor: pointer;
+  font-family: inherit;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-add-row:hover { background: #dcfce7; }
+.btn-add-row.mo-btn { border-top: 1px dashed #c8e6c9; }
+
+/* TOTAIS */
+.totais { border-top: 2px solid #111; }
+.tot-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 9px 18px; border-bottom: 1px solid #eee;
+  font-size: 13px;
+}
+.tot-row:last-child { border-bottom: none; }
+.tot-lbl { color: #555; font-weight: 500; }
+.tot-val { font-weight: 800; color: #15803d; font-size: 14px; white-space: nowrap; }
+.tot-val.red { color: #dc2626; }
+
+/* linha de desconto % geral */
+.desc-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 18px; border-bottom: 1px solid #eee;
+  font-size: 13px;
+}
+.desc-lbl { color: #555; font-weight: 500; flex: 1; }
+.desc-input {
+  border: 1px solid #ccc; background: #f9fafb;
+  color: #111; border-radius: 6px;
+  padding: 4px 10px; font-size: 13px;
+  width: 75px; text-align: center;
+  outline: none; font-family: inherit; font-weight: 700;
+}
+.desc-input:focus { border-color: #16a34a; }
+.desc-val { font-weight: 800; color: #dc2626; font-size: 14px; white-space: nowrap; }
+
+.final-row {
+  background: #111;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 18px;
+}
+.final-lbl { font-size: 17px; font-weight: 900; color: #22c55e; letter-spacing: 2px; }
+.final-val { font-size: 24px; font-weight: 900; color: #fff; }
+
+/* ASSINATURAS */
+.assin {
+  display: grid; grid-template-columns: 1fr 1fr;
+  border-top: 2px solid #111;
+}
+.assin-cell {
+  padding: 36px 24px 14px;
+  text-align: center; font-size: 11px; color: #888;
+  border-right: 1px solid #ddd;
+}
+.assin-cell:last-child { border-right: none; }
+.assin-line { border-top: 1px solid #aaa; margin-bottom: 6px; }
+
+/* MODAL */
+.modal-bg {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.7); z-index: 999;
+  align-items: center; justify-content: center;
+}
+.modal-bg.show { display: flex; }
+.modal-box {
+  background: #1a1a1a; border: 1px solid #333;
+  border-radius: 12px; padding: 28px 36px; text-align: center;
+}
+.spin {
+  width: 36px; height: 36px; border: 3px solid #333;
+  border-top-color: #22c55e; border-radius: 50%;
+  animation: sp .8s linear infinite; margin: 0 auto 12px;
+}
+@keyframes sp { to { transform: rotate(360deg); } }
+.modal-box p { font-size: 14px; color: #aaa; }
+
+/* PRINT */
+@media print {
+  @page { size: A4 portrait; margin: 10mm; }
+  html, body { background: #fff !important; }
+  #topbar, .btn-add-row, .btn-del, .no-print { display: none !important; }
+  .wrap { padding: 0; max-width: 100%; }
+  #doc { border-radius: 0; }
+  table.t td input {
+    font-size: 12px !important;
+    height: auto !important;
+    line-height: normal !important;
+  }
+  .cli-cell input {
+    font-size: 11px !important;
+    height: auto !important;
+    line-height: normal !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal-box">
+    <div class="spin"></div>
+    <p id="modal-txt">Gerando imagem...</p>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div class="brand">
+    <div class="brand-ring">I</div>
+    <div>
+      <div class="brand-name">INJECT DIESEL</div>
+      <div class="brand-sub">Bombas Injetoras e Injeção Eletrônica</div>
+    </div>
+  </div>
+  <div class="top-btns">
+    <button class="tbtn tbtn-ghost no-print" onclick="novoOrc()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 4v5h5M20 20v-5h-5"/><path d="M4.07 9A8 8 0 1 1 5.13 15.5"/></svg>
+      Novo
+    </button>
+    <button class="tbtn tbtn-wa no-print" onclick="enviarWhatsApp()">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347zM12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.118 1.529 5.845L.057 23.569a.75.75 0 00.921.921l5.724-1.472A11.943 11.943 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/></svg>
+      WhatsApp
+    </button>
+    <button class="tbtn tbtn-mail no-print" onclick="enviarGmail()">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 010 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L12 9.641l8.073-6.148C21.69 2.28 24 3.434 24 5.457z"/></svg>
+      Gmail
+    </button>
+    <button class="tbtn tbtn-print no-print" onclick="window.print()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/></svg>
+      Imprimir / PDF
+    </button>
+  </div>
+</div>
+
+<div class="wrap">
+<div id="doc">
+
+  <!-- CABEÇALHO -->
+  <div class="cab">
+    <div class="logo-box">
+      <div class="logo-inner">
+        <div class="logo-anel">I</div>
+        <div class="logo-inject">INJECT</div>
+        <div class="logo-diesel">DIESEL</div>
+        <div class="logo-slogan">BOMBAS INJETORAS E<br>INJEÇÃO ELETRÔNICA</div>
+      </div>
+    </div>
+    <div class="emp-col">
+      <div class="emp-linha" style="grid-template-columns:100px 1fr;">
+        <div class="emp-lbl">Razão Social</div><div class="emp-val">INJECT DIESEL</div>
+      </div>
+      <div class="emp-linha" style="grid-template-columns:100px 1fr;">
+        <div class="emp-lbl">CNPJ</div><div class="emp-val">14.115.613/0001-89</div>
+      </div>
+      <div class="emp-linha" style="grid-template-columns:100px 1fr;">
+        <div class="emp-lbl">Endereço</div><div class="emp-val">BR N1015</div>
+      </div>
+      <div class="emp-linha" style="grid-template-columns:100px 1fr 75px 1fr;">
+        <div class="emp-lbl">Telefone</div><div class="emp-val">(98) 98501-9532</div>
+        <div class="emp-lbl" style="border-left:1px solid #333;">Contato</div><div class="emp-val">(98) 99155-0075</div>
+      </div>
+      <div class="emp-linha" style="grid-template-columns:100px 1fr;">
+        <div class="emp-lbl">Especialidade</div><div class="emp-val">Bombas Injetoras e Injeção Eletrônica</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TÍTULO -->
+  <div class="orc-titulo">
+    <h2>Orçamento</h2>
+    <div class="orc-badge">Nº <span id="orc-num">001</span></div>
+  </div>
+
+  <!-- CLIENTE -->
+  <div class="cli-sec">
+    <div class="cli-row" style="grid-template-columns:2fr 1fr 1fr;">
+      <div class="cli-cell"><span class="cli-lbl">Cliente:</span><input id="nome" type="text" placeholder="Nome completo"/></div>
+      <div class="cli-cell"><span class="cli-lbl">Entrada:</span><input id="dt-entrada" type="date"/></div>
+      <div class="cli-cell"><span class="cli-lbl">Garantia até:</span><input id="dt-garantia" type="date"/></div>
+    </div>
+    <div class="cli-row" style="grid-template-columns:1fr 1fr 1fr 1fr;">
+      <div class="cli-cell"><span class="cli-lbl">Telefone:</span><input id="tel" type="text" placeholder="(98) 99999-9999"/></div>
+      <div class="cli-cell"><span class="cli-lbl">Modelo:</span><input id="modelo" type="text" placeholder="Ex: Sprinter 415"/></div>
+      <div class="cli-cell"><span class="cli-lbl">Placa:</span><input id="placa" type="text" placeholder="ABC-1234"/></div>
+      <div class="cli-cell"><span class="cli-lbl">KM:</span><input id="km" type="text" placeholder="120.000"/></div>
+    </div>
+    <div class="cli-row" style="grid-template-columns:2fr 1fr;">
+      <div class="cli-cell"><span class="cli-lbl">Defeito relatado:</span><input id="defeito" type="text" placeholder="Descreva o problema…"/></div>
+      <div class="cli-cell"><span class="cli-lbl">Mecânico:</span><input id="mecanico" type="text" placeholder="Nome do responsável"/></div>
+    </div>
+  </div>
+
+  <!-- PEÇAS -->
+  <div class="sec-head">Peças Utilizadas</div>
+  <table class="t">
+    <thead>
+      <tr>
+        <th style="width:30px;">#</th>
+        <th class="L" style="width:42%;">Descrição da Peça</th>
+        <th style="width:52px;">Qtde</th>
+        <th style="width:105px;">Vlr. Unit. (R$)</th>
+        <th style="width:105px;">Desconto (R$)</th>
+        <th style="width:105px;">Subtotal</th>
+        <th class="no-print" style="width:36px;"></th>
+      </tr>
+    </thead>
+    <tbody id="tbody-pecas"></tbody>
+  </table>
+  <button class="btn-add-row no-print" onclick="addPeca()">＋ Adicionar Peça</button>
+
+  <!-- MÃO DE OBRA -->
+  <div class="sec-head">Mão de Obra</div>
+  <table class="t">
+    <thead>
+      <tr>
+        <th style="width:30px;">#</th>
+        <th class="L">Descrição do Serviço</th>
+        <th style="width:140px;">Valor (R$)</th>
+        <th style="width:105px;">Subtotal</th>
+        <th class="no-print" style="width:36px;"></th>
+      </tr>
+    </thead>
+    <tbody id="tbody-mo"></tbody>
+  </table>
+  <button class="btn-add-row mo-btn no-print" onclick="addMO()">＋ Adicionar Serviço</button>
+
+  <!-- TOTAIS -->
+  <div class="totais">
+    <div class="tot-row">
+      <span class="tot-lbl">Total Peças (bruto)</span>
+      <span class="tot-val" id="tot-bruto">R$ 0,00</span>
+    </div>
+    <div class="tot-row">
+      <span class="tot-lbl" style="color:#dc2626;">Desconto por peça (total)</span>
+      <span class="tot-val red" id="vlr-desc-item">- R$ 0,00</span>
+    </div>
+    <div class="desc-row">
+      <span class="desc-lbl">Desconto geral nas peças</span>
+      <input class="desc-input no-print" type="number" id="desc-pct" min="0" max="100" step="0.5" value="0" oninput="calc()" placeholder="%"/>
+      <span style="font-size:13px;color:#aaa;" class="no-print">%</span>
+      <span class="desc-val" id="vlr-desc-pct">- R$ 0,00</span>
+    </div>
+    <div class="tot-row">
+      <span class="tot-lbl" style="font-weight:700;">Total Peças (com descontos)</span>
+      <span class="tot-val" id="tot-liq">R$ 0,00</span>
+    </div>
+    <div class="tot-row">
+      <span class="tot-lbl">Total Mão de Obra</span>
+      <span class="tot-val" id="tot-mo">R$ 0,00</span>
+    </div>
+    <div class="final-row">
+      <span class="final-lbl">TOTAL GERAL</span>
+      <span class="final-val" id="total-geral">R$ 0,00</span>
+    </div>
+  </div>
+
+  <!-- ASSINATURAS -->
+  <div class="assin">
+    <div class="assin-cell"><div class="assin-line"></div>Assinatura do Cliente</div>
+    <div class="assin-cell"><div class="assin-line"></div>Assinatura do Responsável</div>
+  </div>
+
+</div><!-- #doc -->
+</div><!-- .wrap -->
+
+<script>
+let orcNum = 1, rowId = 0, pecaCount = 0, moCount = 0;
+
+function fmt(v) {
+  return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function addPeca(nome='', val='', qtd=1, desc='') {
+  pecaCount++;
+  const id = ++rowId;
+  const n = pecaCount;
+  const tr = document.createElement('tr');
+  tr.id = 'row-' + id;
+  tr.innerHTML = `
+    <td class="n">${n}</td>
+    <td><input class="L" type="text" value="${nome}" placeholder="Nome da peça…" oninput="calc()"/></td>
+    <td><input type="number" class="inp-qtd" value="${qtd}" min="1" step="1" oninput="calc()"/></td>
+    <td><input type="number" class="inp-val" value="${val}" min="0" step="0.01" placeholder="0,00" oninput="calc()"/></td>
+    <td><input type="number" class="inp-desc red" value="${desc}" min="0" step="0.01" placeholder="0,00" oninput="calc()"/></td>
+    <td class="sub" id="sub-${id}">R$ 0,00</td>
+    <td class="no-print"><button class="btn-del" onclick="delRow('row-${id}')">✕</button></td>
+  `;
+  document.getElementById('tbody-pecas').appendChild(tr);
+  calc();
+}
+
+function addMO(nome='', val='') {
+  moCount++;
+  const id = ++rowId;
+  const n = moCount;
+  const tr = document.createElement('tr');
+  tr.id = 'row-' + id;
+  tr.innerHTML = `
+    <td class="n">${n}</td>
+    <td><input class="L inp-mo-nome" type="text" value="${nome}" placeholder="Descrição do serviço…" oninput="calc()"/></td>
+    <td><input type="number" class="inp-mo-val" value="${val}" min="0" step="0.01" placeholder="0,00" oninput="calc()"/></td>
+    <td class="sub" id="sub-${id}">R$ 0,00</td>
+    <td class="no-print"><button class="btn-del" onclick="delRow('row-${id}')">✕</button></td>
+  `;
+  document.getElementById('tbody-mo').appendChild(tr);
+  calc();
+}
+
+function delRow(id) {
+  const el = document.getElementById(id);
+  if (el) { el.remove(); renum(); calc(); }
+}
+
+function renum() {
+  let p = 0;
+  document.querySelectorAll('#tbody-pecas tr').forEach(tr => {
+    p++;
+    const td = tr.querySelector('.n'); if (td) td.textContent = p;
+  });
+  pecaCount = p;
+  let m = 0;
+  document.querySelectorAll('#tbody-mo tr').forEach(tr => {
+    m++;
+    const td = tr.querySelector('.n'); if (td) td.textContent = m;
+  });
+  moCount = m;
+}
+
+function calc() {
+  let bruto = 0, totalDescItem = 0;
+
+  document.querySelectorAll('#tbody-pecas tr').forEach(tr => {
+    const val  = parseFloat(tr.querySelector('.inp-val')?.value)  || 0;
+    const qtd  = parseFloat(tr.querySelector('.inp-qtd')?.value)  || 1;
+    const desc = parseFloat(tr.querySelector('.inp-desc')?.value) || 0;
+    const gross = val * qtd;
+    const s = Math.max(0, gross - desc);
+    const el = document.getElementById('sub-' + tr.id.replace('row-',''));
+    if (el) el.textContent = fmt(s);
+    bruto += gross;
+    totalDescItem += desc;
+  });
+
+  const aposItem = Math.max(0, bruto - totalDescItem);
+  const pct = Math.min(100, Math.max(0, parseFloat(document.getElementById('desc-pct').value) || 0));
+  const descPct = aposItem * pct / 100;
+  const liq = Math.max(0, aposItem - descPct);
+
+  let mo = 0;
+  document.querySelectorAll('#tbody-mo tr').forEach(tr => {
+    const val = parseFloat(tr.querySelector('.inp-mo-val')?.value) || 0;
+    const el  = document.getElementById('sub-' + tr.id.replace('row-',''));
+    if (el) el.textContent = fmt(val);
+    mo += val;
+  });
+
+  document.getElementById('tot-bruto').textContent      = fmt(bruto);
+  document.getElementById('vlr-desc-item').textContent  = '- ' + fmt(totalDescItem);
+  document.getElementById('vlr-desc-pct').textContent   = '- ' + fmt(descPct);
+  document.getElementById('tot-liq').textContent        = fmt(liq);
+  document.getElementById('tot-mo').textContent         = fmt(mo);
+  document.getElementById('total-geral').textContent    = fmt(liq + mo);
+}
+
+/* WhatsApp */
+async function enviarWhatsApp() {
+  if (typeof html2canvas === 'undefined') {
+    alert('html2canvas não carregou. Verifique a internet e tente novamente.');
+    return;
+  }
+  showModal('Gerando imagem do orçamento...');
+  try {
+    document.querySelectorAll('.no-print').forEach(el => el.style.visibility = 'hidden');
+    const canvas = await html2canvas(document.getElementById('doc'), {
+      scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false
+    });
+    document.querySelectorAll('.no-print').forEach(el => el.style.visibility = '');
+    updateModal('Preparando envio...');
+    canvas.toBlob(async blob => {
+      hideModal();
+      const file = new File([blob], `Orcamento_${document.getElementById('orc-num').textContent}_InjectDiesel.png`, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ title: 'Orçamento Inject Diesel', files: [file] }); }
+        catch(e) { if (e.name !== 'AbortError') baixarImg(canvas); }
+      } else {
+        baixarImg(canvas);
+        setTimeout(() => {
+          const cli = document.getElementById('nome').value || 'Cliente';
+          const tot = document.getElementById('total-geral').textContent;
+          const num = document.getElementById('orc-num').textContent;
+          const msg = `Olá ${cli}! 😊\n\nSegue o orçamento *Nº ${num}* da *Inject Diesel*.\n💰 *Total: ${tot}*\n\n_A imagem do orçamento foi baixada — é só anexar aqui!_ 👆`;
+          window.open('https://web.whatsapp.com/send?text=' + encodeURIComponent(msg), '_blank');
+        }, 600);
+      }
+    }, 'image/png');
+  } catch(e) {
+    document.querySelectorAll('.no-print').forEach(el => el.style.visibility = '');
+    hideModal();
+    alert('Erro: ' + e.message);
+  }
+}
+
+function baixarImg(canvas) {
+  const a = document.createElement('a');
+  a.download = `Orcamento_${document.getElementById('orc-num').textContent}_InjectDiesel.png`;
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+
+function enviarGmail() {
+  const cli   = document.getElementById('nome').value    || 'Cliente';
+  const modelo= document.getElementById('modelo').value  || '';
+  const placa = document.getElementById('placa').value   || '';
+  const tot   = document.getElementById('total-geral').textContent;
+  const num   = document.getElementById('orc-num').textContent;
+  const sub   = `Orçamento Nº ${num} — Inject Diesel`;
+  const body  = `Olá ${cli},\n\nSegue o orçamento Nº ${num}.\n\nVeículo: ${modelo} ${placa}\nTotal: ${tot}\n\nQualquer dúvida:\n(98) 98501-9532 | (98) 99155-0075\n\nInject Diesel`;
+  window.open(`mailto:?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`, '_blank');
+}
+
+function novoOrc() {
+  if (!confirm('Criar novo orçamento? Os dados serão limpos.')) return;
+  orcNum++;
+  document.getElementById('orc-num').textContent = String(orcNum).padStart(3,'0');
+  ['nome','tel','modelo','placa','km','defeito','mecanico','dt-garantia'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  document.getElementById('desc-pct').value = 0;
+  document.getElementById('tbody-pecas').innerHTML = '';
+  document.getElementById('tbody-mo').innerHTML = '';
+  rowId = 0; pecaCount = 0; moCount = 0;
+  calc();
+  for (let i = 0; i < 8; i++) addPeca();
+  addMO('Mão de obra','');
+  document.getElementById('dt-entrada').valueAsDate = new Date();
+}
+
+function showModal(t) { document.getElementById('modal-txt').textContent = t; document.getElementById('modal').classList.add('show'); }
+function updateModal(t) { document.getElementById('modal-txt').textContent = t; }
+function hideModal() { document.getElementById('modal').classList.remove('show'); }
+
+/* init */
+document.getElementById('dt-entrada').valueAsDate = new Date();
+for (let i = 0; i < 8; i++) addPeca();
+addMO('Mão de obra','');
+</script>
+</body>
+</html>
